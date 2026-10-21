@@ -364,7 +364,29 @@ export default function checkoutSteps() {
       // de total ao trocar o método já é feito uma vez, no momento da
       // troca (paymentMethodCards.js) - não precisa (e não deve) se
       // repetir aqui.
-      form.querySelector("#place_order")?.click();
+      //
+      // Trava contra duplo clique/duplo toque: o WooCommerce só aplica a
+      // classe "processing" + overlay no form de forma assíncrona, então
+      // existe uma janela (mais visível em rede lenta/mobile) em que um
+      // segundo toque neste botão visível dispara outro #place_order.click()
+      // -> outro submit -> outro POST wc-ajax=checkout, duplicando pedido e
+      // cobrança. Desabilitamos o botão no primeiro clique e só reabilitamos
+      // se o checkout for rejeitado (checkout_error), já que em caso de
+      // sucesso a página é redirecionada.
+      if (placeOrderBtn.disabled) return;
+
+      const realPlaceOrder = form.querySelector("#place_order");
+      if (!realPlaceOrder) return;
+
+      placeOrderBtn.disabled = true;
+
+      if (window.jQuery) {
+        window.jQuery(document.body).one("checkout_error", () => {
+          placeOrderBtn.disabled = false;
+        });
+      }
+
+      realPlaceOrder.click();
     }
   });
 

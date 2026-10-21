@@ -200,3 +200,26 @@
     background-color: $color-laranja-cta !important;
   }
 }
+
+// Sem sublinhado no menu desktop do header nem em botões (o link de texto
+// acima sublinha no hover qualquer <a> dentro de .woocommerce).
+.o-header a,
+.o-header a:hover,
+.o-header a:focus,
+.u-button,
+.u-button:hover,
+.u-button:focus,
+a.button,
+a.button:hover,
+a[class*="c-btn"],
+a[class*="c-btn"]:hover,
+a[class*="__cta"],
+a[class*="__cta"]:hover,
+.add_to_cart_button,
+.add_to_cart_button:hover,
+.ajax_add_to_cart,
+.ajax_add_to_cart:hover,
+.single_add_to_cart_button,
+.single_add_to_cart_button:hover {
+  text-decoration: none !important;
+}

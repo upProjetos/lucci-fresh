@@ -230,3 +230,7 @@
     }
   }
 }
+// _theme-force.scss força `.woocommerce h1..h6 { color: preto !important }` (especificidade maior que 1 classe).
+.s-cat-hero .s-cat-hero__title {
+  color: #fff !important;
+}

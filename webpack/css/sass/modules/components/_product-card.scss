@@ -141,3 +141,12 @@
     }
   }
 }
+// Garante branco no estado normal e laranja no hover mesmo com regras globais !important (theme-force, botões do WooCommerce).
+.c-product-card .c-product-card__cta {
+  color: #fff !important;
+
+  &:hover,
+  &:focus-visible {
+    color: #da864d !important;
+  }
+}
