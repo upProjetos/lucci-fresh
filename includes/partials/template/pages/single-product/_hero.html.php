@@ -88,21 +88,26 @@ $has_gallery  = count($image_ids) > 1;
          */
         ?>
         <div class="s-sp-hero__cta-group">
-          <a
-            href="<?= esc_url($cart_url) ?>"
-            class="u-button u-button__white s-sp-hero__price-btn add_to_cart_button ajax_add_to_cart"
-            data-product_id="<?= esc_attr($product_id) ?>"
-            data-quantity="1">
-            <span class="s-sp-hero__price-prefix"><?= esc_html__('partir de', 'lucci-fresh') ?></span>
+          <div class="u-button u-button__white s-sp-hero__price-btn">
+            <span class="s-sp-hero__price-prefix"><?= esc_html__('A partir de', 'lucci-fresh') ?></span>
             <?= $price_html ?>
-          </a>
-          <a
-            href="<?= esc_url($cart_url) ?>"
-            class="u-button u-button__wood s-sp-hero__cta add_to_cart_button ajax_add_to_cart"
-            data-product_id="<?= esc_attr($product_id) ?>"
-            data-quantity="1">
-            <?= esc_html__('Fazer pedido', 'lucci-fresh') ?>
-          </a>
+          </div>
+          <div class="s-sp-hero__cta-row">
+            <div class="s-sp-hero__qty js-sp-qty">
+              <div class="s-sp-hero__qty-control">
+                <button type="button" class="s-sp-hero__qty-btn js-sp-qty-minus" aria-label="<?= esc_attr__('Diminuir quantidade', 'lucci-fresh') ?>">&minus;</button>
+                <input id="sp-hero-qty" class="s-sp-hero__qty-input js-sp-qty-input" type="number" inputmode="numeric" min="1" step="1" value="1" aria-label="<?= esc_attr__('Quantidade', 'lucci-fresh') ?>">
+                <button type="button" class="s-sp-hero__qty-btn js-sp-qty-plus" aria-label="<?= esc_attr__('Aumentar quantidade', 'lucci-fresh') ?>">+</button>
+              </div>
+            </div>
+            <a
+              href="<?= esc_url($cart_url) ?>"
+              class="u-button u-button__wood s-sp-hero__cta add_to_cart_button ajax_add_to_cart js-sp-qty-target"
+              data-product_id="<?= esc_attr($product_id) ?>"
+              data-quantity="1">
+              <?= esc_html__('Fazer pedido', 'lucci-fresh') ?>
+            </a>
+          </div>
         </div>
 
         <!--<p class="s-sp-hero__discount-note">

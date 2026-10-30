@@ -255,3 +255,58 @@
 .s-sp-hero .s-sp-hero__title {
   color: #fff !important;
 }
+.s-sp-hero__qty {
+  display: flex;
+  align-items: center;
+
+  &-control {
+    display: inline-flex;
+    align-items: center;
+    background: #fff;
+    border-radius: 600px;
+    overflow: hidden;
+  }
+
+  &-btn {
+    width: 48px;
+    height: 48px;
+    border: 0;
+    background: transparent;
+    color: #1f2818;
+    font-size: rem(20px);
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  &-input {
+    width: 56px;
+    height: 48px;
+    border: 0;
+    background: transparent;
+    text-align: center;
+    font-family: $ff-primary;
+    font-size: rem(16px);
+    font-weight: 700;
+    color: #1f2818;
+    -moz-appearance: textfield;
+    appearance: textfield;
+
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  }
+}
+
+.s-sp-hero__cta-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.s-sp-hero__cta-group {
+  flex-direction: column;
+  align-items: flex-start;
+}
