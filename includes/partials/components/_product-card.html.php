@@ -64,7 +64,7 @@ if (has_post_thumbnail($product->get_id())) {
         <a href="<?= esc_url($product->add_to_cart_url()) ?>"
           data-product_id="<?= esc_attr($product->get_id()) ?>"
           data-product_sku="<?= esc_attr($product->get_sku()) ?>"
-          class="c-product-card__cta add_to_cart_button ajax_add_to_cart"
+          class="c-product-card__cta add_to_cart_button js-card-add"
           rel="nofollow">
           <?= esc_html__('Adicionar', 'lucci-fresh') ?>
         </a>

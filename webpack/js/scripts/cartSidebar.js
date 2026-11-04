@@ -99,6 +99,7 @@ export default function cartSidebar() {
                 if (res.success) {
                     applyFragments(res.data);
                     refreshCheckoutIfNeeded();
+                    document.dispatchEvent(new CustomEvent("lucci:cart-from-sidebar"));
                 }
             })
             .catch(console.error)
@@ -125,6 +126,7 @@ export default function cartSidebar() {
                 if (res.success) {
                     applyFragments(res.data);
                     refreshCheckoutIfNeeded();
+                    document.dispatchEvent(new CustomEvent("lucci:cart-from-sidebar"));
                 }
             })
             .catch(console.error)

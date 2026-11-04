@@ -414,7 +414,7 @@ add_filter('woocommerce_loop_add_to_cart_args', function ($args, $product) {
         'c-btn--primary',
         'c-product-card__cta',
         'add_to_cart_button',
-        $product->supports('ajax_add_to_cart') ? 'ajax_add_to_cart' : '',
+        'js-card-add',
     ]));
     return $args;
 }, 10, 2);
