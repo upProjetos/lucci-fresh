@@ -2,7 +2,7 @@
 // includes/partials/template/global/_hero.html.php
 global $tpl_engine;
 
-$slides = get_field('hero') ?: [];
+$slides = $slides ?? (get_field('hero') ?: []);
 
 ?>
 <section class="s-hero">

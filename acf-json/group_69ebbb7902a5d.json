@@ -3,12 +3,12 @@
     "title": "Category Product",
     "fields": [
         {
-            "key": "field_69ebbb7a13f9d",
-            "label": "Hero Header",
-            "name": "hero",
+            "key": "field_cat_hero_slides",
+            "label": "Hero Header (Slider)",
+            "name": "hero_slides",
             "aria-label": "",
-            "type": "group",
-            "instructions": "",
+            "type": "repeater",
+            "instructions": "Imagem desktop, imagem mobile e link de cada slide.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -17,9 +17,15 @@
                 "id": ""
             },
             "layout": "block",
+            "pagination": 0,
+            "min": 0,
+            "max": 0,
+            "collapsed": "",
+            "button_label": "Adicionar slide",
+            "rows_per_page": 20,
             "sub_fields": [
                 {
-                    "key": "field_69f8e6deb89b5",
+                    "key": "field_cat_hero_imagens",
                     "label": "Imagens",
                     "name": "imagens",
                     "aria-label": "",
@@ -32,10 +38,10 @@
                         "class": "",
                         "id": ""
                     },
-                    "layout": "block",
+                    "layout": "table",
                     "sub_fields": [
                         {
-                            "key": "field_69f8e6ebb89b6",
+                            "key": "field_cat_hero_desktop",
                             "label": "Desktop",
                             "name": "desktop",
                             "aria-label": "",
@@ -61,7 +67,7 @@
                             "preview_size": "medium"
                         },
                         {
-                            "key": "field_69f8e6ffb89b7",
+                            "key": "field_cat_hero_mobile",
                             "label": "Mobile",
                             "name": "mobile",
                             "aria-label": "",
@@ -86,14 +92,15 @@
                             "allow_in_bindings": 0,
                             "preview_size": "medium"
                         }
-                    ]
+                    ],
+                    "parent_repeater": "field_cat_hero_slides"
                 },
                 {
-                    "key": "field_69f8ee925e61d",
-                    "label": "Title",
-                    "name": "title",
+                    "key": "field_cat_hero_link",
+                    "label": "Link",
+                    "name": "link",
                     "aria-label": "",
-                    "type": "text",
+                    "type": "link",
                     "instructions": "",
                     "required": 0,
                     "conditional_logic": 0,
@@ -102,33 +109,9 @@
                         "class": "",
                         "id": ""
                     },
-                    "default_value": "",
-                    "maxlength": "",
+                    "return_format": "url",
                     "allow_in_bindings": 0,
-                    "placeholder": "",
-                    "prepend": "",
-                    "append": ""
-                },
-                {
-                    "key": "field_69f8ee9c5a228",
-                    "label": "Description",
-                    "name": "description",
-                    "aria-label": "",
-                    "type": "textarea",
-                    "instructions": "",
-                    "required": 0,
-                    "conditional_logic": 0,
-                    "wrapper": {
-                        "width": "",
-                        "class": "",
-                        "id": ""
-                    },
-                    "default_value": "",
-                    "maxlength": "",
-                    "allow_in_bindings": 0,
-                    "rows": 3,
-                    "placeholder": "",
-                    "new_lines": ""
+                    "parent_repeater": "field_cat_hero_slides"
                 }
             ]
         }
@@ -154,5 +137,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1777921703
+    "modified": 1793895977
 }
