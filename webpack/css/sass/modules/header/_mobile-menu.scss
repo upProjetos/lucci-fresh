@@ -126,6 +126,54 @@
       }
     }
 
+    // Submenu: mesma tipografia do nível zero, alguns px menor, espaçamento .5rem
+    .sub-menu {
+      list-style: none;
+      margin: 0;
+      padding: 0.5rem 0 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+
+      &.is-open {
+        display: flex;
+      }
+
+      a {
+        font-family: 'Manrope', sans-serif;
+        font-size: 15px;
+        font-weight: 500;
+        color: rgba(31, 40, 24, 0.7);
+        text-decoration: none;
+        line-height: normal;
+        transition: color 0.2s ease;
+
+        &:hover {
+          color: rgba(31, 40, 24, 1);
+        }
+      }
+
+      .current-menu-item > a {
+        color: #1e593a;
+        font-weight: 600;
+      }
+    }
+
+    .c-main-menu__toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: 0;
+      padding: 0;
+      transition: transform 0.25s ease;
+
+      &[aria-expanded='true'] {
+        transform: rotate(180deg);
+      }
+    }
+
     .c-main-menu__item-head {
       display: flex;
       align-items: center;

@@ -117,7 +117,7 @@ class Main_Menu_Mobile_Walker extends Walker_Nav_Menu
 			}
 
 			if ($has_children) {
-				$svg_chevron = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="8" viewBox="0 0 13 8" fill="none"><path d="M0.999998 0.999998L6.11778 6.11778L11.2356 0.999998" stroke="#0056FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+				$svg_chevron = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M4.5 6.75L9 11.25L13.5 6.75" stroke="#DA864D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 				$output .= "<button class='c-main-menu__toggle' type='button'>{$svg_chevron}</button>";
 			}
 
