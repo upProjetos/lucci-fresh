@@ -60,7 +60,7 @@ if (has_post_thumbnail($product->get_id())) {
         <?= $price_value ?>
       </span>
 
-      <?php if ($in_stock) : ?>
+      <?php if ($in_stock && $product->is_type('simple') && $product->is_purchasable()) : ?>
         <a href="<?= esc_url($product->add_to_cart_url()) ?>"
           data-product_id="<?= esc_attr($product->get_id()) ?>"
           data-product_sku="<?= esc_attr($product->get_sku()) ?>"
@@ -70,7 +70,7 @@ if (has_post_thumbnail($product->get_id())) {
         </a>
       <?php else : ?>
         <a href="<?= esc_url($permalink) ?>" class="c-product-card__cta">
-          <?= esc_html__('Ver produto', 'lucci-fresh') ?>
+          <?= esc_html($in_stock ? __('Escolher opções', 'lucci-fresh') : __('Ver produto', 'lucci-fresh')) ?>
         </a>
       <?php endif; ?>
     </div>

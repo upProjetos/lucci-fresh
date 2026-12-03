@@ -414,8 +414,10 @@ add_filter('woocommerce_loop_add_to_cart_args', function ($args, $product) {
         'c-btn--primary',
         'c-product-card__cta',
         'add_to_cart_button',
-        'js-card-add',
+        // Só produto simples vira seletor de quantidade; variável/agrupado segue pro produto.
+        ($product->is_type('simple') && $product->is_purchasable()) ? 'js-card-add' : '',
     ]));
+    $args['attributes']['data-product_id'] = $product->get_id();
     return $args;
 }, 10, 2);
 
