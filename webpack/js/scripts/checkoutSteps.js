@@ -167,6 +167,54 @@ export default function checkoutSteps() {
     cardTypeGroupSyncs.forEach((sync) => sync());
   }
 
+  // Dados do cartão digitados em Crédito ficam também em Débito (e vice-versa):
+  // os dois gateways têm campos próprios (erede_api[...] / erede_api_debito[...]),
+  // então espelhamos titular, número, validade e CVV entre eles. Os valores
+  // ficam guardados em cardValues para sobreviver ao re-render do bloco de
+  // pagamento (updated_checkout recria os campos vazios).
+  const CARD_MIRROR_FIELDS = ["titular", "numero", "validade_mes", "validade_ano", "cvv"];
+  const cardValues = {};
+
+  function cardFieldsOf(field) {
+    return [...form.querySelectorAll(`[name="erede_api[${field}]"], [name="erede_api_debito[${field}]"]`)];
+  }
+
+  function applyCardValues({ detectBrand = false } = {}) {
+    CARD_MIRROR_FIELDS.forEach((field) => {
+      const value = cardValues[field];
+      if (value === undefined || value === "") return;
+      cardFieldsOf(field).forEach((el) => {
+        const next = el.maxLength > 0 ? value.slice(0, el.maxLength) : value;
+        if (el.value !== next) el.value = next;
+      });
+    });
+
+    if (detectBrand && cardValues.numero) {
+      // Recarrega bandeira/parcelas do gateway que acabou de ficar ativo.
+      window.detectar_bandeira_credito_erede?.(cardValues.numero);
+      window.detectar_bandeira_debito_erede?.(cardValues.numero);
+    }
+  }
+
+  function initCardFieldMirror() {
+    const onEdit = (event) => {
+      const el = event.target;
+      const match = el.name && el.name.match(/^erede_api(?:_debito)?\[(\w+)\]$/);
+      if (!match || !CARD_MIRROR_FIELDS.includes(match[1])) return;
+      cardValues[match[1]] = el.value;
+      cardFieldsOf(match[1]).forEach((other) => {
+        if (other === el) return;
+        other.value = other.maxLength > 0 ? el.value.slice(0, other.maxLength) : el.value;
+      });
+    };
+    form.addEventListener("input", onEdit);
+    form.addEventListener("change", onEdit);
+
+    if (window.jQuery) {
+      window.jQuery(document.body).on("updated_checkout", () => applyCardValues());
+    }
+  }
+
   function initCardTypeSelects() {
     const groups = new Map();
     form.querySelectorAll(".c-payment-method__card-type").forEach((select) => {
@@ -214,6 +262,7 @@ export default function checkoutSteps() {
             radio.click();
           }
           syncGroup(select.value);
+          applyCardValues({ detectBrand: true });
         });
       });
     });
@@ -544,6 +593,7 @@ export default function checkoutSteps() {
   // tinha restaurado uma posição de scroll diferente do topo do step 1).
   goToStep(getCurrentStep(), { scroll: false });
   initCardTypeSelects();
+  initCardFieldMirror();
   updateAllButtonsState();
 
   // O WooCommerce sempre chama scroll_to_notices() depois de um
