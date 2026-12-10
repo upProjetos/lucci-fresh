@@ -54,6 +54,8 @@ defined('ABSPATH') || exit;
     <?= esc_html__('Ao confirmar, você concorda com os Termos de compra e a Política de privacidade.', 'lucci-fresh'); ?>
   </p>
 
+  <div class="c-checkout-errors" data-checkout-errors role="alert" aria-live="assertive" tabindex="-1" hidden></div>
+
   <button type="button" class="c-btn--checkout-next" data-checkout-place-order>
     <?= esc_html__('Confirmar pedido', 'lucci-fresh'); ?>
   </button>

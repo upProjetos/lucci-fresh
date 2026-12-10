@@ -120,6 +120,24 @@ export default function checkoutSteps() {
   // atualizado a cada input/change no form e a cada recálculo AJAX do
   // WooCommerce (evento "updated_checkout", disparado depois que o
   // fragmento de frete/pagamento termina de re-renderizar).
+  function describeMissing(field) {
+    if (!field) return "";
+    if (field.type === "radio") {
+      return field.name.startsWith("shipping_method")
+        ? "Escolha um método de entrega para continuar."
+        : "Escolha uma forma de pagamento para continuar.";
+    }
+    const label = field.id ? form.querySelector(`label[for="${CSS.escape(field.id)}"]`) : null;
+    const name = (label?.textContent || field.getAttribute("aria-label") || field.placeholder || "")
+      .replace(/\*|\(opcional\)/gi, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    return name ? `Falta preencher: ${name}.` : "Preencha os campos obrigatórios para continuar.";
+  }
+
+  // O botão desabilitado sozinho não diz ao cliente (principalmente no
+  // celular, onde não há hover/tooltip) o que falta - o texto abaixo dele é
+  // anunciado por leitores de tela (aria-live) e aponta o próximo campo.
   function updateNextButtonState(step) {
     const section = getStepSection(step);
     if (!section) return;
@@ -127,7 +145,23 @@ export default function checkoutSteps() {
     const button = section.querySelector("[data-checkout-next], [data-checkout-place-order]");
     if (!button) return;
 
-    button.disabled = Boolean(getFirstInvalidField(step));
+    const firstInvalid = getFirstInvalidField(step);
+    button.disabled = Boolean(firstInvalid);
+
+    if (!button.matches("[data-checkout-next]")) return;
+
+    let hint = section.querySelector("[data-checkout-hint]");
+    if (!hint) {
+      hint = document.createElement("p");
+      hint.className = "c-checkout-step__hint";
+      hint.dataset.checkoutHint = "";
+      hint.setAttribute("role", "status");
+      hint.setAttribute("aria-live", "polite");
+      hint.id = `checkout-hint-${step}`;
+      button.insertAdjacentElement("afterend", hint);
+      button.setAttribute("aria-describedby", hint.id);
+    }
+    hint.textContent = firstInvalid ? describeMissing(firstInvalid) : "";
   }
 
   function updateAllButtonsState() {
@@ -208,10 +242,48 @@ export default function checkoutSteps() {
       });
     };
     form.addEventListener("input", onEdit);
-    form.addEventListener("change", onEdit);
+    form.addEventListener("change", (event) => {
+      onEdit(event);
+      // Guarda a parcela escolhida (texto): o updated_checkout recria o select.
+      const el = event.target;
+      if (el.name && /^erede_api(?:_debito)?\[parcela\]$/.test(el.name)) {
+        const opt = el.options[el.selectedIndex];
+        cardValues.parcelaText = opt && el.value ? opt.text : "";
+      }
+    });
+
+    // Depois do re-render (ex.: recálculo ao ir para a revisão) o gateway
+    // volta com o select de parcelas vazio e o pedido falhava com
+    // "Selecione a parcela desejada!". Recarrega bandeira/parcelas e
+    // reaplica a parcela escolhida.
+    const restoreInstallment = () => {
+      const wanted = cardValues.parcelaText;
+      if (!wanted) return;
+      let tries = 0;
+      const timer = setInterval(() => {
+        tries += 1;
+        form.querySelectorAll('[name="erede_api[parcela]"], [name="erede_api_debito[parcela]"]').forEach((sel) => {
+          if (!sel.options || sel.value) return;
+          const match = [...sel.options].find((o) => o.value && o.text === wanted);
+          if (match) {
+            sel.value = match.value;
+            sel.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        });
+        if (tries > 20) clearInterval(timer);
+        else if (
+          [...form.querySelectorAll('[name="erede_api[parcela]"], [name="erede_api_debito[parcela]"]')].some(
+            (s) => s.offsetParent !== null && s.value
+          )
+        ) clearInterval(timer);
+      }, 250);
+    };
 
     if (window.jQuery) {
-      window.jQuery(document.body).on("updated_checkout", () => applyCardValues());
+      window.jQuery(document.body).on("updated_checkout", () => {
+        applyCardValues({ detectBrand: true });
+        restoreInstallment();
+      });
     }
   }
 
@@ -297,13 +369,137 @@ export default function checkoutSteps() {
       item.tabIndex = isDone ? 0 : -1;
     });
 
+    document.querySelectorAll("[data-checkout-progress-item]").forEach((item) => {
+      if (Number(item.dataset.checkoutProgressItem) === step) {
+        item.setAttribute("aria-current", "step");
+      } else {
+        item.removeAttribute("aria-current");
+      }
+    });
+
     if (step === TOTAL_STEPS) {
       populateReview();
     }
 
     if (scroll) {
-      getStepSection(step)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      const section = getStepSection(step);
+      section?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+      // Leva o foco (e o leitor de tela) pro título da nova etapa, senão o
+      // foco continua no botão que acabou de sumir da tela.
+      const heading = section?.querySelector("h2");
+      if (heading) {
+        heading.setAttribute("tabindex", "-1");
+        heading.focus({ preventScroll: true });
+      }
     }
+  }
+
+  // ── Avisos de erro acessíveis ────────────────────────────────────────────
+  // O WooCommerce imprime os erros de validação/pagamento em
+  // .woocommerce-NoticeGroup-checkout, que o CSS do wizard esconde (o layout do
+  // Figma não prevê esse bloco) - sem isso o cliente clicava em "Confirmar
+  // pedido", nada aparecia na tela e ele tentava de novo, sem saber o motivo
+  // (ex.: "CPF é inválido", cartão recusado, turno de entrega não escolhido).
+  // Aqui os erros viram um painel próprio dentro do step de Revisão, com
+  // role="alert" (leitores de tela anunciam na hora), foco nele e um botão
+  // "Corrigir" que leva direto ao campo/etapa com problema.
+  const errorPanel = form.querySelector("[data-checkout-errors]");
+  const WHATSAPP_HELP = "https://wa.me/5511960752237";
+
+  function extractErrorMessages(html) {
+    const wrap = document.createElement("div");
+    wrap.innerHTML = html || "";
+    let items = [...wrap.querySelectorAll("li")];
+    if (!items.length) {
+      items = [...document.querySelectorAll(".woocommerce-NoticeGroup-checkout .woocommerce-error li")];
+    }
+    const messages = items.map((li) => ({
+      text: li.textContent.replace(/\s+/g, " ").trim(),
+      label: li.querySelector("strong")?.textContent?.trim() || "",
+      fieldId: li.dataset.id || "",
+    }));
+    if (messages.length) return messages;
+    const fallback = wrap.textContent.replace(/\s+/g, " ").trim();
+    return [{ text: fallback || "Não foi possível finalizar o pedido. Tente novamente.", label: "", fieldId: "" }];
+  }
+
+  function findFieldForError(message) {
+    if (message.fieldId) {
+      const byId = form.querySelector(`[name="${message.fieldId}"], #${CSS.escape(message.fieldId)}`);
+      if (byId) return byId;
+    }
+    if (!message.label) return null;
+    const wanted = message.label.toLowerCase();
+    for (const label of form.querySelectorAll("label[for]")) {
+      const text = label.textContent.replace(/\*|\(opcional\)/gi, "").trim().toLowerCase();
+      if (text && (text === wanted || wanted.includes(text) || text.includes(wanted))) {
+        const field = form.querySelector(`#${CSS.escape(label.getAttribute("for"))}`);
+        if (field) return field;
+      }
+    }
+    return null;
+  }
+
+  function clearErrors() {
+    if (!errorPanel) return;
+    errorPanel.hidden = true;
+    errorPanel.replaceChildren();
+    form.querySelectorAll("[aria-invalid='true']").forEach((el) => el.removeAttribute("aria-invalid"));
+  }
+
+  function showErrors(messages) {
+    if (!errorPanel) return;
+    const list = (messages || []).map((m) => (typeof m === "string" ? { text: m, label: "", fieldId: "" } : m));
+
+    const title = document.createElement("p");
+    title.className = "c-checkout-errors__title";
+    title.textContent = "Não foi possível finalizar o pedido";
+
+    const ul = document.createElement("ul");
+    ul.className = "c-checkout-errors__list";
+
+    list.forEach((message) => {
+      const li = document.createElement("li");
+      const span = document.createElement("span");
+      span.textContent = message.text;
+      li.appendChild(span);
+
+      const field = findFieldForError(message);
+      if (field) {
+        field.setAttribute("aria-invalid", "true");
+        const fix = document.createElement("button");
+        fix.type = "button";
+        fix.className = "c-checkout-errors__fix";
+        fix.textContent = "Corrigir";
+        fix.addEventListener("click", () => {
+          const section = field.closest("[data-checkout-step]");
+          if (section) goToStep(Number(section.dataset.checkoutStep), { scroll: false });
+          updateAllButtonsState();
+          field.scrollIntoView({ block: "center" });
+          field.focus({ preventScroll: true });
+        });
+        li.appendChild(fix);
+      }
+      ul.appendChild(li);
+    });
+
+    const help = document.createElement("p");
+    help.className = "c-checkout-errors__help";
+    help.append("Precisa de ajuda? Fale conosco no ");
+    const link = document.createElement("a");
+    link.href = WHATSAPP_HELP;
+    link.textContent = "WhatsApp";
+    help.append(link, ".");
+
+    errorPanel.replaceChildren(title, ul, help);
+    errorPanel.hidden = false;
+
+    // Garante que o painel está no step ativo (erro só nasce no submit, que
+    // sai do step 4) e leva o foco/leitor de tela até ele.
+    if (getCurrentStep() !== TOTAL_STEPS) goToStep(TOTAL_STEPS, { scroll: false });
+    errorPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+    errorPanel.focus({ preventScroll: true });
   }
 
   // Clique em qualquer etapa já concluída da barra de progresso volta pra
@@ -422,17 +618,51 @@ export default function checkoutSteps() {
       // cobrança. Desabilitamos o botão no primeiro clique e só reabilitamos
       // se o checkout for rejeitado (checkout_error), já que em caso de
       // sucesso a página é redirecionada.
-      if (placeOrderBtn.disabled) return;
+      if (placeOrderBtn.disabled || form.classList.contains("processing")) return;
+
+      clearErrors();
 
       const realPlaceOrder = form.querySelector("#place_order");
-      if (!realPlaceOrder) return;
+      if (!realPlaceOrder) {
+        showErrors([
+          "Não foi possível iniciar o pagamento. Atualize a página e tente novamente.",
+        ]);
+        return;
+      }
 
+      const originalLabel = placeOrderBtn.textContent;
       placeOrderBtn.disabled = true;
+      placeOrderBtn.setAttribute("aria-busy", "true");
+      placeOrderBtn.textContent = "Processando…";
+
+      let released = false;
+      function release() {
+        if (released) return;
+        released = true;
+        clearTimeout(slowTimer);
+        placeOrderBtn.disabled = false;
+        placeOrderBtn.removeAttribute("aria-busy");
+        placeOrderBtn.textContent = originalLabel;
+        if (window.jQuery) window.jQuery(document.body).off("checkout_error", onCheckoutError);
+      }
+
+      // Sem resposta do servidor depois de um tempo (rede móvel ruim, cache/
+      // proxy devolvendo HTML em vez do JSON do WooCommerce, gateway travado):
+      // libera o botão e avisa, em vez de deixar o cliente sem nenhum retorno.
+      const slowTimer = setTimeout(() => {
+        release();
+        showErrors([
+          "O pagamento está demorando mais que o normal. Verifique sua conexão e o seu e-mail antes de tentar de novo, para não gerar uma cobrança em duplicidade.",
+        ]);
+      }, 30000);
+
+      function onCheckoutError(_event, errorMessage) {
+        release();
+        showErrors(extractErrorMessages(errorMessage));
+      }
 
       if (window.jQuery) {
-        window.jQuery(document.body).one("checkout_error", () => {
-          placeOrderBtn.disabled = false;
-        });
+        window.jQuery(document.body).on("checkout_error", onCheckoutError);
       }
 
       realPlaceOrder.click();
@@ -591,6 +821,21 @@ export default function checkoutSteps() {
   // step já ativo no HTML, não é uma navegação de verdade. Sem essa opção, a
   // página podia pular sozinha logo no carregamento (ex.: se o navegador já
   // tinha restaurado uma posição de scroll diferente do topo do step 1).
+  // Teclado numérico no celular para campos só de dígitos.
+  function enhanceMobileInputs() {
+    const numeric = ["billing_cpf", "billing_postcode", "billing_number", "shipping_postcode", "shipping_number"];
+    numeric.forEach((name) => {
+      form.querySelectorAll(`[name="${name}"]`).forEach((el) => {
+        if (!el.inputMode) el.inputMode = "numeric";
+      });
+    });
+    form.querySelectorAll('[name$="[cvv]"], [name$="[numero]"]').forEach((el) => {
+      if (!el.inputMode) el.inputMode = "numeric";
+    });
+  }
+  enhanceMobileInputs();
+  if (window.jQuery) window.jQuery(document.body).on("updated_checkout", enhanceMobileInputs);
+
   goToStep(getCurrentStep(), { scroll: false });
   initCardTypeSelects();
   initCardFieldMirror();

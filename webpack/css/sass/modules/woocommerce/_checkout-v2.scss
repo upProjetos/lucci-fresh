@@ -1868,3 +1868,130 @@ body.woocommerce-checkout .c-cart-sidebar__checkout {
     }
   }
 }
+// ── Acessibilidade / avisos de erro (mobile) ──────────────────────────────
+
+.c-checkout-errors {
+  margin: 0 0 16px;
+  padding: 16px;
+  border: 1px solid #c0392b;
+  border-left-width: 4px;
+  border-radius: 8px;
+  background: #fdf2f0;
+  color: #7a1f14;
+  font-size: 15px;
+  line-height: 1.5;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &:focus {
+    outline: 2px solid #c0392b;
+    outline-offset: 2px;
+  }
+
+  &__title {
+    margin: 0 0 8px;
+    font-weight: 700;
+  }
+
+  &__list {
+    margin: 0 0 8px;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+    }
+  }
+
+  &__fix {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #c0392b;
+    border-radius: 600px;
+    background: #fff;
+    color: #7a1f14;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  &__help {
+    margin: 0;
+    font-size: 14px;
+
+    a {
+      color: inherit;
+      text-decoration: underline;
+    }
+  }
+}
+
+.c-checkout-step__hint {
+  margin: 8px 0 0;
+  min-height: 1.5em;
+  font-size: 14px;
+  color: #6b5a3a;
+}
+
+[data-checkout-wizard] [aria-invalid="true"] {
+  border-color: #c0392b !important;
+  outline: 2px solid rgba(192, 57, 43, 0.35);
+}
+
+// Alvos de toque de pelo menos 44x44px (WCAG 2.5.5).
+.c-checkout-review__section-title button,
+.p-checkout-v2__back,
+.c-checkout-summary__edit-cart,
+[data-checkout-wizard] button[data-checkout-edit] {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-checkout-wizard] button:focus-visible,
+[data-checkout-wizard] a:focus-visible,
+[data-checkout-wizard] input:focus-visible,
+[data-checkout-wizard] select:focus-visible {
+  outline: 2px solid #1f2818;
+  outline-offset: 2px;
+}
+
+// Área de toque ampliada (>=44px) sem mudar o visual: o hit-area extra vem de
+// um pseudo-elemento transparente - não mexe na estrutura/tamanho do carrinho.
+.c-cart-sidebar__close,
+.c-cart-sidebar__remove,
+.c-cart-sidebar__qty-btn {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    transform: translate(-50%, -50%);
+  }
+}
+
+.p-checkout-v2__summary-edit-cart {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.o-footer-checkout a,
+.o-footer a[href^="tel"],
+.o-footer a[href*="wa.me"],
+.o-footer a[href*="privacidade"] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

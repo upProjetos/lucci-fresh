@@ -38,9 +38,15 @@ defined('ABSPATH') || exit;
 
   <?php else : ?>
 
+    <noscript>
+      <p class="woocommerce-error" role="alert">
+        <?= esc_html__('Para finalizar a compra é preciso ativar o JavaScript no navegador. Se precisar de ajuda, fale conosco no WhatsApp (11) 96075-2237.', 'lucci-fresh'); ?>
+      </p>
+    </noscript>
+
     <form name="checkout" method="post" class="checkout woocommerce-checkout p-checkout-v2__form"
           action="<?= esc_url(wc_get_checkout_url()); ?>" enctype="multipart/form-data"
-          data-checkout-wizard>
+          data-checkout-wizard novalidate>
 
       <div class="p-checkout-v2__cols">
 
