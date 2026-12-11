@@ -31,8 +31,13 @@ function lucci_ajax_update_cart_qty(): void
 
   $cart_item_key = sanitize_text_field(wp_unslash($_POST['cart_item_key'] ?? ''));
   $qty           = max(0, absint($_POST['qty'] ?? 0));
+  $message       = '';
 
   if ($cart_item_key && WC()->cart) {
+    $item = WC()->cart->get_cart_item($cart_item_key);
+    if ($item && $qty > 0) {
+      $qty = lucci_cart_clamp_qty((int) ($item['variation_id'] ?: $item['product_id']), $qty, $message);
+    }
     if ($qty === 0) {
       WC()->cart->remove_cart_item($cart_item_key);
     } else {
@@ -41,7 +46,9 @@ function lucci_ajax_update_cart_qty(): void
     WC()->cart->calculate_totals();
   }
 
-  wp_send_json_success(_lucci_cart_sidebar_fragments());
+  $fragments = _lucci_cart_sidebar_fragments();
+  if (!empty($message)) $fragments['lucci_message'] = $message;
+  wp_send_json_success($fragments);
 }
 add_action('wp_ajax_lucci_update_cart_qty',        'lucci_ajax_update_cart_qty');
 add_action('wp_ajax_nopriv_lucci_update_cart_qty', 'lucci_ajax_update_cart_qty');
@@ -67,10 +74,12 @@ function _lucci_card_qty_map(): array
 
 function lucci_ajax_card_qty(): void
 {
-  $pid = absint($_POST['product_id'] ?? 0);
+  $pid     = absint($_POST['product_id'] ?? 0);
+  $message = '';
 
   if ($pid && isset($_POST['qty']) && WC()->cart) {
     $qty = max(0, absint($_POST['qty']));
+    if ($qty > 0) $qty = lucci_cart_clamp_qty($pid, $qty, $message);
     $key = '';
     foreach (WC()->cart->get_cart() as $k => $item) {
       if ((int) $item['product_id'] === $pid && empty($item['variation_id'])) {
@@ -89,6 +98,7 @@ function lucci_ajax_card_qty(): void
 
   wp_send_json_success([
     'qty'       => (object) _lucci_card_qty_map(),
+    'message'   => $message,
     'fragments' => _lucci_cart_sidebar_fragments(),
   ]);
 }
