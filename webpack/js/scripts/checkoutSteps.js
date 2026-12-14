@@ -465,7 +465,13 @@ export default function checkoutSteps() {
       span.textContent = message.text;
       li.appendChild(span);
 
-      const field = findFieldForError(message);
+      let field = findFieldForError(message);
+      // Erros do plugin Agendar Entregas não trazem label/id: leva o cliente
+      // ao campo de data/horário (o input real do Flatpickr fica escondido).
+      if (!field && /entrega|turno|hor[aá]rio/i.test(message.text) && /data|turno|vaga|hor[aá]rio/i.test(message.text)) {
+        const dateInput = form.querySelector("#ae_data_entrega");
+        field = dateInput ? dateInput._flatpickr?.altInput || dateInput : null;
+      }
       if (field) {
         field.setAttribute("aria-invalid", "true");
         const fix = document.createElement("button");
@@ -665,7 +671,35 @@ export default function checkoutSteps() {
         window.jQuery(document.body).on("checkout_error", onCheckoutError);
       }
 
-      realPlaceOrder.click();
+      // O plugin Agendar Entregas zera o <select> de horário a cada
+      // update_checkout e o recarrega por AJAX; se o clique cair nessa janela
+      // (mais comum em hospedagem/rede lentas), o pedido sai sem data/horário
+      // e o WooCommerce pede "Selecione uma data e turno" mesmo com tudo
+      // escolhido na tela. Espera os campos voltarem antes de enviar.
+      const schedulingReady = () => {
+        const turno = form.querySelector("#ae_turno");
+        const date = form.querySelector("#ae_data_entrega");
+        if (!turno || !date) return true;
+        return Boolean(turno.value && date.value);
+      };
+
+      if (schedulingReady()) {
+        realPlaceOrder.click();
+      } else {
+        const startedAt = Date.now();
+        const poll = setInterval(() => {
+          if (released) {
+            clearInterval(poll);
+          } else if (schedulingReady()) {
+            clearInterval(poll);
+            realPlaceOrder.click();
+          } else if (Date.now() - startedAt > 12000) {
+            clearInterval(poll);
+            release();
+            showErrors(["Selecione a data e o horário de entrega para continuar."]);
+          }
+        }, 200);
+      }
     }
   });
 
@@ -839,6 +873,69 @@ export default function checkoutSteps() {
   goToStep(getCurrentStep(), { scroll: false });
   initCardTypeSelects();
   initCardFieldMirror();
+
+  // Guarda a data/horário de entrega escolhidos (memória + sessionStorage).
+  // O plugin Agendar Entregas recria e esvazia o <select> de horário a cada
+  // update_checkout; aqui reaplicamos a escolha do cliente assim que as
+  // opções voltam, em vez de ele cair em "Selecione uma data e turno".
+  function initSchedulingMemory() {
+    const KEY = "lucci:agendamento";
+    let saved = {};
+    try {
+      saved = JSON.parse(sessionStorage.getItem(KEY) || "{}") || {};
+    } catch (_e) {
+      saved = {};
+    }
+    const persist = () => {
+      try {
+        sessionStorage.setItem(KEY, JSON.stringify(saved));
+      } catch (_e) {
+        /* storage indisponível (modo privado): segue só em memória */
+      }
+    };
+
+    form.addEventListener("change", (event) => {
+      const el = event.target;
+      if (!el || !el.id) return;
+      if (el.id === "ae_data_entrega" && el.value) {
+        if (saved.date !== el.value) saved.turno = ""; // outra data: horário antigo não vale
+        saved.date = el.value;
+        persist();
+      } else if (el.id === "ae_turno" && el.value && event.isTrusted) {
+        // isTrusted: só escolha real do cliente; o plugin dispara 'change'
+        // por código ao recarregar (selecionando o 1º horário) e não pode
+        // sobrescrever o que o cliente tinha escolhido.
+        saved.turno = el.value;
+        persist();
+      }
+    });
+
+    const restore = () => {
+      if (!saved.turno) return;
+      let tries = 0;
+      const timer = setInterval(() => {
+        tries += 1;
+        const dateEl = form.querySelector("#ae_data_entrega");
+        const turnoEl = form.querySelector("#ae_turno");
+        // só reaplica se a data atual ainda é a que o horário salvo pertence
+        if (turnoEl && dateEl && (!saved.date || dateEl.value === saved.date)) {
+          const hasOption = [...turnoEl.options].some((o) => o.value === saved.turno);
+          if (hasOption && turnoEl.value !== saved.turno) {
+            turnoEl.value = saved.turno;
+            turnoEl.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+          if (hasOption && turnoEl.value === saved.turno) {
+            clearInterval(timer);
+            return;
+          }
+        }
+        if (tries > 40) clearInterval(timer);
+      }, 250);
+    };
+
+    if (window.jQuery) window.jQuery(document.body).on("updated_checkout", restore);
+  }
+  initSchedulingMemory();
   updateAllButtonsState();
 
   // O WooCommerce sempre chama scroll_to_notices() depois de um
