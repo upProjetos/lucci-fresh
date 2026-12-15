@@ -69,7 +69,7 @@ $cart_count  = (function_exists('WC') && WC()->cart)    ? WC()->cart->get_cart_c
           <!-- Carrinho -->
           <button type="button" class="o-header__icon-btn o-header__icon-btn--cart js-cart-open" aria-label="<?= esc_attr__('Abrir carrinho', 'lucci-fresh') ?>" aria-controls="cart-sidebar" aria-expanded="false">
             <?php $tpl_engine->svg('icons/carrinho') ?>
-            <span class="o-header__cart-count<?= $cart_count > 0 ? '' : ' is-hidden' ?>" aria-label="<?= esc_attr(sprintf(__('%d itens no carrinho', 'lucci-fresh'), $cart_count)) ?>">
+            <span class="o-header__cart-count<?= $cart_count > 0 ? '' : ' is-hidden' ?>" aria-hidden="true">
               <?= esc_html($cart_count) ?>
             </span>
           </button>
@@ -86,7 +86,7 @@ $cart_count  = (function_exists('WC') && WC()->cart)    ? WC()->cart->get_cart_c
   </div><!-- /.o-header__main -->
 
   <!-- Search Bar -->
-  <div class="o-header__search-bar" id="header-search-bar" aria-hidden="true">
+  <div class="o-header__search-bar" id="header-search-bar" aria-hidden="true" inert>
     <div class="s-container">
       <form class="o-header__search-form" role="search" method="get" action="<?= esc_url(home_url('/')) ?>">
         <input

@@ -22,6 +22,7 @@ if (!function_exists('render_stars')) {
 
     ob_start(); ?>
     <div class="<?= esc_attr($class); ?>"
+      role="img"
       aria-label="<?= esc_attr(sprintf('Avaliação %.1f de 5', $rating)); ?>"
       style="display:flex;align-items:center;gap:<?= esc_attr($gap); ?>px;">
       <?php for ($i = 1; $i <= 5; $i++) :

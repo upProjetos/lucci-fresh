@@ -810,7 +810,7 @@ add_filter('woocommerce_add_to_cart_fragments', function ($fragments) {
     // Atualiza o badge de quantidade no header
     $count = WC()->cart->get_cart_contents_count();
     $fragments['.o-header__cart-count'] =
-        '<span class="o-header__cart-count' . ($count > 0 ? '' : ' is-hidden') . '">' . esc_html($count) . '</span>';
+        '<span class="o-header__cart-count' . ($count > 0 ? '' : ' is-hidden') . '" aria-hidden="true">' . esc_html($count) . '</span>';
 
     // Atualiza o conteúdo dinâmico do cart sidebar
     ob_start();

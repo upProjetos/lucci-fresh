@@ -50,6 +50,7 @@ require_once(THEMELIB . '/query-filters.php');
 require_once(THEMELIB . '/ajax.php');
 require_once(THEMELIB . '/woocommerce.php');
 require_once(THEMELIB . '/cart-guard.php');
+require_once(THEMELIB . '/performance.php');
 require_once(LIB . '/parsedown/Parsedown.php');
 
 global $tpl_engine;

@@ -23,8 +23,6 @@ $all_done = isset($all_done) && $all_done;
     <li
       class="c-checkout-progress__item<?= ($all_done || 1 === $number) ? ' is-active' : ''; ?><?= $all_done ? ' is-done' : ''; ?>"
       data-checkout-progress-item="<?= (int) $number; ?>"
-      role="presentation"
-      tabindex="-1"
     >
       <span class="c-checkout-progress__number" data-checkout-progress-number><?= $all_done ? '✓' : (int) $number; ?></span>
       <span class="c-checkout-progress__label"><?= esc_html($label); ?></span>

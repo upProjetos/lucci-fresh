@@ -365,8 +365,16 @@ export default function checkoutSteps() {
       if (numberEl) {
         numberEl.textContent = isDone ? "✓" : String(itemStep);
       }
-      item.setAttribute("role", isDone ? "button" : "presentation");
-      item.tabIndex = isDone ? 0 : -1;
+      // <li> dentro de <ol> precisa manter o papel de listitem (role="presentation"
+      // quebrava a lista para leitores de tela); só ficam focáveis as concluídas.
+      item.removeAttribute("role");
+      if (isDone) {
+        item.tabIndex = 0;
+        item.setAttribute("aria-label", `Voltar para a etapa ${itemStep}`);
+      } else {
+        item.removeAttribute("tabindex");
+        item.removeAttribute("aria-label");
+      }
     });
 
     document.querySelectorAll("[data-checkout-progress-item]").forEach((item) => {
@@ -511,6 +519,15 @@ export default function checkoutSteps() {
   // Clique em qualquer etapa já concluída da barra de progresso volta pra
   // ela - não precisa passar pelo botão "Alterar/Editar" de cada step. Sem
   // validação: voltar não perde nenhum dado (os campos continuam no DOM).
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const item = event.target.closest?.("[data-checkout-progress-item].is-done");
+    if (item) {
+      event.preventDefault();
+      goToStep(Number(item.dataset.checkoutProgressItem));
+    }
+  });
+
   document.addEventListener("click", (event) => {
     const progressItem = event.target.closest("[data-checkout-progress-item].is-done");
     if (progressItem) {

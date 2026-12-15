@@ -14,7 +14,7 @@ $slides = $slides ?? (get_field('hero') ?: []);
     <div class="s-hero__slider swiper">
       <div class="swiper-wrapper">
 
-        <?php foreach ($slides as $slide) :
+        <?php foreach ($slides as $slide_index => $slide) :
           $titulo   = $slide['title'] ?? '';
           $link     = $slide['link']  ?? '';
           // O grupo de imagens tem name="" no ACF — sub-fields ficam em $slide['']
@@ -34,6 +34,7 @@ $slides = $slides ?? (get_field('hero') ?: []);
                     class="s-hero__image"
                     src="<?= esc_url($img_desk['url']) ?>"
                     alt="<?= esc_attr($img_desk['alt'] ?? $titulo) ?>"
+                    <?php if ($slide_index === 0) : ?>fetchpriority="high" loading="eager" decoding="async"<?php else : ?>loading="lazy" decoding="async"<?php endif; ?>
                     width="<?= esc_attr($img_desk['width'] ?? '') ?>"
                     height="<?= esc_attr($img_desk['height'] ?? '') ?>">
                 </picture>

@@ -11,6 +11,7 @@ export default function headerSearch() {
     const open = () => {
         bar.classList.add("is-open");
         bar.setAttribute("aria-hidden", "false");
+        bar.removeAttribute("inert");
         btns.forEach((b) => b.setAttribute("aria-expanded", "true"));
         if (input) input.focus();
     };
@@ -18,6 +19,7 @@ export default function headerSearch() {
     const close = () => {
         bar.classList.remove("is-open");
         bar.setAttribute("aria-hidden", "true");
+        bar.setAttribute("inert", "");
         btns.forEach((b) => b.setAttribute("aria-expanded", "false"));
     };
 
