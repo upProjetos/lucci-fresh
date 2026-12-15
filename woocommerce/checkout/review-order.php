@@ -42,12 +42,18 @@ $luccifresh_new_checkout = function_exists('luccifresh_new_checkout_enabled') &&
 		<?php
 		do_action('woocommerce_review_order_before_cart_contents');
 
+			// Novo checkout: só os 5 primeiros itens ficam visíveis, o resto fica atrás de "Ver mais".
+			$luccifresh_visible_limit = 5;
+			$luccifresh_item_index    = 0;
+
 		foreach (WC()->cart->get_cart() as $cart_item_key => $cart_item) {
 			$_product = apply_filters('woocommerce_cart_item_product', $cart_item['data'], $cart_item, $cart_item_key);
 
 			if ($_product && $_product->exists() && $cart_item['quantity'] > 0 && apply_filters('woocommerce_checkout_cart_item_visible', true, $cart_item, $cart_item_key)) {
-				?>
-				<tr class="<?php echo esc_attr(apply_filters('woocommerce_cart_item_class', 'cart_item', $cart_item, $cart_item_key)); ?>">
+					$luccifresh_item_index++;
+					$luccifresh_extra_class = ($luccifresh_new_checkout && $luccifresh_item_index > $luccifresh_visible_limit) ? ' luccifresh-summary-item--extra' : '';
+					?>
+					<tr class="<?php echo esc_attr(apply_filters('woocommerce_cart_item_class', 'cart_item', $cart_item, $cart_item_key) . $luccifresh_extra_class); ?>">
 					<?php if ($luccifresh_new_checkout) : ?>
 						<td class="product-name" colspan="2">
 							<span class="luccifresh-summary-item__name"><?php echo wp_kses_post(apply_filters('woocommerce_cart_item_name', $_product->get_name(), $cart_item, $cart_item_key)); ?></span>
@@ -78,6 +84,19 @@ $luccifresh_new_checkout = function_exists('luccifresh_new_checkout_enabled') &&
 				<?php
 			}
 		}
+
+		if ($luccifresh_new_checkout && $luccifresh_item_index > $luccifresh_visible_limit) :
+			$luccifresh_hidden_count = $luccifresh_item_index - $luccifresh_visible_limit;
+			$luccifresh_more_label   = sprintf(_n('Ver mais %d item', 'Ver mais %d itens', $luccifresh_hidden_count, 'lucci-fresh'), $luccifresh_hidden_count);
+			?>
+			<tr class="luccifresh-summary-toggle-row">
+				<td colspan="2">
+					<button type="button" class="luccifresh-summary-toggle" aria-expanded="false"
+						data-more="<?php echo esc_attr($luccifresh_more_label); ?>"
+						data-less="<?php echo esc_attr__('Ver menos', 'lucci-fresh'); ?>"><?php echo esc_html($luccifresh_more_label); ?></button>
+				</td>
+			</tr>
+		<?php endif;
 
 		do_action('woocommerce_review_order_after_cart_contents');
 		?>

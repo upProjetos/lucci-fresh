@@ -953,6 +953,26 @@ export default function checkoutSteps() {
     if (window.jQuery) window.jQuery(document.body).on("updated_checkout", restore);
   }
   initSchedulingMemory();
+
+  // "Ver mais" dos itens do resumo do pedido (máx. 5 visíveis). O WooCommerce
+  // recria a tabela a cada update_checkout, então o estado fica aqui.
+  let summaryExpanded = false;
+  const applySummaryExpanded = () => {
+    document.querySelectorAll(".luccifresh-summary-table").forEach((table) => {
+      table.classList.toggle("is-expanded", summaryExpanded);
+      const btn = table.querySelector(".luccifresh-summary-toggle");
+      if (btn) {
+        btn.setAttribute("aria-expanded", String(summaryExpanded));
+        btn.textContent = summaryExpanded ? btn.dataset.less : btn.dataset.more;
+      }
+    });
+  };
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".luccifresh-summary-toggle")) return;
+    summaryExpanded = !summaryExpanded;
+    applySummaryExpanded();
+  });
+  if (window.jQuery) window.jQuery(document.body).on("updated_checkout", applySummaryExpanded);
   updateAllButtonsState();
 
   // O WooCommerce sempre chama scroll_to_notices() depois de um

@@ -1044,6 +1044,13 @@ body.woocommerce-checkout .c-cart-sidebar__checkout {
       color: $cv2-text-muted;
     }
 
+    // Em coluna (mobile) o flex:1 vira altura 0 e esmaga o input.
+    @media (max-width: 480px) {
+      flex: 0 0 auto;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
     // Erro de cupom inválido (wc_checkout_coupons.show_coupon_error, mesmo
     // JS do core) marca o campo com essa classe.
     &.has-error {
@@ -1211,6 +1218,26 @@ body.woocommerce-checkout .c-cart-sidebar__checkout {
     .luccifresh-summary-item__total {
       display: block;
       font-family: $ff-primary;
+    }
+
+    .luccifresh-summary-item--extra {
+      display: none;
+    }
+
+    &.is-expanded .luccifresh-summary-item--extra {
+      display: block;
+    }
+
+    .luccifresh-summary-toggle {
+      background: none;
+      border: 0;
+      padding: 8px 0;
+      font-family: $ff-primary;
+      font-size: 14px;
+      font-weight: 600;
+      color: $cv2-text-dark;
+      text-decoration: underline;
+      cursor: pointer;
     }
 
     .luccifresh-summary-item__name {
